@@ -1,0 +1,211 @@
+How to set up AdMob in a Flutter app
+1. First Create AdMob Account And App
+2. Open AndroidManifest.Xml 
+  <!-- Flutter meta-data -->
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+ Under this ==>
+  <!-- Add Mob Service -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-8125551545712066~6736707813"/>
+3. Now Implement Function 
+
+Use GetX 
+
+import 'package:flutter/foundation.dart';
+import 'package:get/get.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:zabi/helper/ads_helper.dart';
+
+class AdController extends GetxController {
+  InterstitialAd? _interstitialAd;
+  AppOpenAd? _appOpenAd;
+  var isAdLoaded = false.obs;
+  var isAppOpenAdLoaded = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadInterstitialAd();
+    loadAppOpenAd();
+  }
+
+  void loadInterstitialAd() {
+    InterstitialAd.load(
+      adUnitId: AdsHelper.interstitialAdUnitId,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (InterstitialAd ad) {
+          _interstitialAd = ad;
+          isAdLoaded.value = true;
+
+          _interstitialAd?.setImmersiveMode(true);
+          _interstitialAd?.fullScreenContentCallback =
+              FullScreenContentCallback(
+            onAdDismissedFullScreenContent: (ad) {
+              ad.dispose();
+              loadInterstitialAd(); // Preload next
+            },
+            onAdFailedToShowFullScreenContent: (ad, error) {
+              ad.dispose();
+              loadInterstitialAd(); // Preload next
+            },
+          );
+        },
+        onAdFailedToLoad: (LoadAdError error) {
+          isAdLoaded.value = false;
+          print('InterstitialAd failed to load: $error');
+        },
+      ),
+    );
+  }
+
+  void showInterstitialAd() {
+    if (_interstitialAd != null && isAdLoaded.value) {
+      _interstitialAd?.show();
+      isAdLoaded.value = false;
+    } else {
+      print('Ad not ready');
+    }
+  }
+
+  void loadAppOpenAd() {
+    AppOpenAd.load(
+      adUnitId: AdsHelper.openAppAdUnitId,
+      request: const AdRequest(),
+      adLoadCallback: AppOpenAdLoadCallback(onAdLoaded: (AppOpenAd ad) {
+        _appOpenAd = ad;
+        isAppOpenAdLoaded.value = true;
+        _appOpenAd?.setImmersiveMode(true);
+        _appOpenAd?.fullScreenContentCallback = FullScreenContentCallback(
+          onAdDismissedFullScreenContent: (ad) {
+            ad.dispose();
+            loadAppOpenAd();
+          },
+          onAdFailedToShowFullScreenContent: (ad, error) {
+            ad.dispose();
+            loadAppOpenAd();
+          },
+        );
+      }, onAdFailedToLoad: (LoadAdError error) {
+        isAppOpenAdLoaded.value = false;
+        debugPrint('App Open Ad failed to load $error');
+      }),
+    );
+  }
+
+  //Show App Open App
+
+void showAppOpenAd() {
+    if(_appOpenAd != null && isAppOpenAdLoaded.value ) {
+      _appOpenAd?.show();
+      isAppOpenAdLoaded.value = false;
+
+    } else {
+      debugPrint('App Open Ad Not Ready');
+    }
+}
+}
+
+
+///Banner Add Widget 
+
+import 'package:flutter/material.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:zabi/helper/ads_helper.dart';
+
+class BannerAdsWidget extends StatefulWidget {
+  const BannerAdsWidget({super.key, this.bannerHeight});
+
+  final double? bannerHeight;
+
+  @override
+  State<BannerAdsWidget> createState() => _BannerAdsWidgetState();
+}
+
+class _BannerAdsWidgetState extends State<BannerAdsWidget> {
+  BannerAd? bannerAd;
+
+  bool isBannerAdLoad = false;
+
+  @override
+  void initState() {
+    loadBannerAd();
+    super.initState();
+  }
+
+  void loadBannerAd() {
+    bannerAd = BannerAd(
+      size: AdSize.banner,
+      adUnitId: AdsHelper.bannerAdUnitId,
+      listener: BannerAdListener(
+        onAdLoaded: (ads) {
+          setState(() {
+            debugPrint('$ads Loaded.');
+            isBannerAdLoad = true;
+          });
+        },
+        onAdFailedToLoad: (ads, error) {
+          debugPrint('Banner Failed to load $error');
+          ads.dispose();
+        },
+        onAdOpened: (ads) {
+          debugPrint('$ads onAdOpen');
+        },
+        onAdClosed: (ads) {
+          debugPrint('$ads onAdClosed');
+        },
+        onAdClicked: (ads) {
+          debugPrint('$ads onAdClicked');
+        },
+      ),
+      request: const AdRequest(),
+    )..load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: isBannerAdLoad == true
+          ? Column(
+              children: [
+                SizedBox(
+                  height: widget.bannerHeight ?? 5,
+                ),
+                SizedBox(
+                  height: bannerAd!.size.height.toDouble(),
+                  width: bannerAd!.size.width.toDouble(),
+                  child: AdWidget(ad: bannerAd!),
+                ),
+                SizedBox(
+                  height: widget.bannerHeight ?? 5,
+                ),
+              ],
+            )
+          : const SizedBox(),
+    );
+  }
+}
+
+
+
+
+////Call For OpenAPPADD
+
+class MyApp extends StatelessWidget {
+  final AdController adController = Get.put(AdController());
+}
+
+ WidgetsBinding.instance.addPostFrameCallback((_) async {
+ Get.find<AdController>().showAppOpenAd();
+ }
+
+
+///Interstitial Add
+    onPressed: () async{
+    adController.showInterstitialAd();
+    Get.toNamed(RouteHelper.vipPrivileges);
+     },
+
