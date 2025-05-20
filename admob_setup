@@ -112,7 +112,59 @@ void showAppOpenAd() {
       debugPrint('App Open Ad Not Ready');
     }
 }
+
 }
+
+/// out side of Ad Controller 
+
+AppOpenAd? appOpenAd;
+
+loadAppOpenAd() {
+  AppOpenAd.load(
+    adUnitId: AdHelper.openAppAdUnitId,
+    request: const AdRequest(),
+    adLoadCallback: AppOpenAdLoadCallback(
+      onAdLoaded: (ad) {
+        appOpenAd = ad;
+        appOpenAd?.show();
+      },
+      onAdFailedToLoad: (error) {
+        debugPrint('onAdFailedToLoad $error');
+
+      },
+
+    ),
+  );
+}
+
+
+//for 
+class SplashController extends GetxController implements GetxService {
+  final SplashRepo splashRepo;
+  SplashController({required this.splashRepo});
+// navigate splash to navbar screen function
+  Future<void> navigator() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    Future.delayed(const Duration(seconds: 4), () {
+      if (prefs.getString(AppConstants.TOKEN) != null) {
+        loadAppOpenAd();
+      } else {
+        loadAppOpenAd();
+      }
+      Get.offAllNamed(RouteHelper.bottomNavbar);
+    });
+  }
+}
+
+// Splash Screen 
+  Widget build(BuildContext context) {
+    Get.find<PrayerTimeController>().getLocation();
+    Get.find<SplashController>().navigator();
+}
+
+/////
+/////
+
 
 
 ///Banner Add Widget 
@@ -213,4 +265,6 @@ class MyApp extends StatelessWidget {
     adController.showInterstitialAd();
     Get.toNamed(RouteHelper.vipPrivileges);
      },
+
+
 
