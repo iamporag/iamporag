@@ -69,3 +69,106 @@ class _PremiumIconButtonState extends State<PremiumIconButton>
     super.dispose();
   }
 }
+
+
+///
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+
+class PremiumIconButton extends StatefulWidget {
+  final String iconPath;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  final Color? iconColor;
+  final double? iconSize;
+  final double? borderRadius;
+  final double? buttonSize;
+  final bool showAnimation;
+
+  const PremiumIconButton({
+    super.key,
+    required this.iconPath,
+    required this.onPressed,
+    this.backgroundColor,
+    this.iconColor,
+    this.iconSize,
+    this.borderRadius,
+    this.buttonSize,
+    this.showAnimation = true,
+  });
+
+  @override
+  State<PremiumIconButton> createState() => _PremiumIconButtonState();
+}
+
+class _PremiumIconButtonState extends State<PremiumIconButton> 
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  double _scale = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.showAnimation) {
+      _controller = AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 100),
+        lowerBound: 0.9,
+        upperBound: 1.0,
+      )..addListener(() {
+          setState(() {
+            _scale = _controller.value;
+          });
+        });
+    } else {
+      _scale = 1.0;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final defaultColor = theme.colorScheme.primary;
+    
+    return Transform.scale(
+      scale: widget.showAnimation ? _scale : 1.0,
+      child: MouseRegion(
+        onEnter: widget.showAnimation ? (_) => _controller.forward() : null,
+        onExit: widget.showAnimation ? (_) => _controller.reverse() : null,
+        child: GestureDetector(
+          onTapDown: widget.showAnimation ? (_) => _controller.reverse() : null,
+          onTapUp: widget.showAnimation ? (_) {
+            _controller.forward();
+            widget.onPressed();
+          } : null,
+          onTap: !widget.showAnimation ? widget.onPressed : null,
+          child: Container(
+            width: widget.buttonSize ?? 48,
+            height: widget.buttonSize ?? 48,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: widget.backgroundColor ?? defaultColor.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(widget.borderRadius ?? 12),
+            ),
+            child: Center(
+              child: SvgPicture.asset(
+                widget.iconPath,
+                width: widget.iconSize ?? 22,
+                height: widget.iconSize ?? 22,
+                color: widget.iconColor ?? defaultColor,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    if (widget.showAnimation) {
+      _controller.dispose();
+    }
+    super.dispose();
+  }
+}
