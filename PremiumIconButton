@@ -1,0 +1,71 @@
+class PremiumIconButton extends StatefulWidget {
+  final String iconPath;
+  final VoidCallback onPressed;
+
+  const PremiumIconButton({
+    super.key,
+    required this.iconPath,
+    required this.onPressed,
+  });
+
+  @override
+  State<PremiumIconButton> createState() => _PremiumIconButtonState();
+}
+
+class _PremiumIconButtonState extends State<PremiumIconButton>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  double _scale = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+      lowerBound: 0.9,
+      upperBound: 1.0,
+    )..addListener(() {
+      setState(() {
+        _scale = _controller.value;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Transform.scale(
+      scale: _scale,
+      child: MouseRegion(
+        onEnter: (_) => _controller.forward(),
+        onExit: (_) => _controller.reverse(),
+        child: GestureDetector(
+          onTapDown: (_) => _controller.reverse(),
+          onTapUp: (_) {
+            _controller.forward();
+            widget.onPressed();
+          },
+          child: Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: SvgPicture.asset(
+              widget.iconPath,
+              width: 22,
+              height: 22,
+              color: Colors.blue,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}
