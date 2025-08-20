@@ -1,0 +1,3 @@
+
+/// Build Apk 
+flutter build apk --release --split-per-abi  
