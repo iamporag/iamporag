@@ -65,7 +65,7 @@
 </p> -->
 
 <p align="center">
-  <img src="https://streak-stats.demolab.com?user=iamporag&theme=tokyonight&hide_border=true" />
+  <img src="https://streak-stats.demolab.com/?user=iamporag&theme=tokyonight&hide_border=true" alt="GitHub Streak" />
 </p>
 
 ---
@@ -74,21 +74,13 @@
   <img src="https://github-profile-trophy.vercel.app/?username=iamporag&theme=darkhub&no-frame=true&margin-w=10" />
 </p> -->
 
-## 📈 Activity Graph
-
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=iamporag&theme=tokyo-night&hide_border=true" />
-</p>
-
----
-
 ## 🔗 Connect With Me
 
 <p>
   <a href="https://linkedin.com/in/iamporag" target="_blank">
     <img src="https://img.shields.io/badge/LinkedIn-Connect-blue?style=for-the-badge&logo=linkedin" />
   </a>
-  <a href="https://iamporag.github.io/iamporag.dev" target="_blank">
+  <a href="https://iamporag.claudysoft.com" target="_blank">
     <img src="https://img.shields.io/badge/Portfolio-Visit-000000?style=for-the-badge&logo=google-chrome&logoColor=white" />
   </a>
   <a href="mailto:sakibporag24@gmail.com">
